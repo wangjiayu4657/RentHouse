@@ -21,6 +21,7 @@ export struct ScrollContainer {
 
   //获取 window 对象
   mainWindow = window.getLastWindow(getContext(this))
+  private lastBarColor: string = ''
 
 
   build() {
@@ -84,11 +85,20 @@ export struct ScrollContainer {
   }
 
   //改变状态栏的颜色
-  changeStatusBarColor(barColor: string) {
+  changeStatusBarColor(barColor: string): void {
+    if (this.lastBarColor === barColor) {
+      return
+    }
+    this.lastBarColor = barColor
     this.mainWindow.then((window: window.Window) => {
-      window.setWindowSystemBarProperties({
+      return window.setWindowSystemBarProperties({
         statusBarContentColor: barColor
       })
+    }).catch(() => {
+      // 设置失败时允许后续滚动重试
+      if (this.lastBarColor === barColor) {
+        this.lastBarColor = ''
+      }
     })
   }
 }
